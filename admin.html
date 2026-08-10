@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Panel</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #eef5ff 0%, #d7e7ff 45%, #f8fbff 100%);
+      color: #0f172a;
+    }
+
+    /* Navbar */
+    .navbar {
+      background-color: red;
+      color: white;
+      padding: 15px;
+    }
+
+    .navbar h3 {
+      display: inline;
+    }
+
+    .logout-btn {
+      float: right;
+      background: white;
+      color: red;
+      border: none;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+
+    /* Container */
+    .container {
+      margin: 20px;
+    }
+
+    h3 {
+      text-align: center;
+    }
+
+    /* Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+    }
+
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: center;
+    }
+
+    th {
+      background-color: black;
+      color: white;
+    }
+
+    /* Image */
+    img {
+      width: 80px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    /* Modal (simple) */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.7);
+      text-align: center;
+    }
+
+    .modal img {
+      margin-top: 100px;
+      width: 300px;
+    }
+
+    .action-btn {
+      padding: 6px 10px;
+      margin: 3px 2px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      color: white;
+      font-weight: 600;
+    }
+
+    .action-approve {
+      background: #198754;
+    }
+
+    .action-reject {
+      background: #dc3545;
+    }
+
+    .status-chip {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #6c757d;
+      color: white;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+  </style>
+
+</head>
+
+<body>
+
+<!-- Navbar -->
+<div class="navbar">
+  <h3>Admin Panel</h3>
+  <button class="logout-btn" onclick="logout()">Logout</button>
+</div>
+
+<!-- Matched Table -->
+<div class="container">
+  <h3>Matched Items Awaiting Approval</h3>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Lost Image</th>
+        <th>Found Image</th>
+        <th>Category</th>
+        <th>Location</th>
+        <th>Status</th>
+        <th>Student</th>
+        <th>Email</th>
+        <th>Date Found</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+
+    <tbody id="matchBody">
+      <tr>
+        <td colspan="9">Loading...</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- Unmatched Table -->
+<div class="container">
+  <h3>Unmatched Items</h3>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Image</th>
+        <th>Category</th>
+        <th>Location</th>
+        <th>Date</th>
+        <th>Reported By</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+
+    <tbody id="unmatchedBody">
+      <tr>
+        <td colspan="6">Loading...</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- Simple Modal -->
+<div id="imageModal" class="modal" onclick="closeModal()">
+  <img id="popupImage">
+</div>
+
+<script>
+function logout() {
+  alert("Logged out");
+}
+
+function showImage(src) {
+  if (!src) return;
+  document.getElementById("popupImage").src = src;
+  document.getElementById("imageModal").style.display = "block";
+}
+
+function closeModal() {
+  document.getElementById("imageModal").style.display = "none";
+}
+
+function sameCategoryLocation(a, b) {
+  return a.category?.toLowerCase() === b.category?.toLowerCase() &&
+         a.location?.toLowerCase() === b.location?.toLowerCase();
+}
+
+function formatValue(value) {
+  return value || "—";
+}
+
+function getReportName(item) {
+  return item.name || item.email || item.phone || "Unknown";
+}
+
+function statusChip(item) {
+  if (!item.status) return "<span class=\"status-chip\">PENDING</span>";
+  const status = item.status.toUpperCase();
+  return `<span class=\"status-chip\">${status}</span>`;
+}
+
+function buildImageCell(item) {
+  if (item.image) {
+    return `<img src="${item.image}" alt="Item image" onclick="showImage('${item.image}')">`;
+  }
+  return "No image";
+}
+
+function loadAdminData() {
+  fetch("http://localhost:5000/items")
+    .then(res => res.json())
+    .then(data => {
+      const lostItems = data.filter(i => i.type === "lost");
+      const foundItems = data.filter(i => i.type === "found");
+
+      const matched = [];
+      const unmatched = [];
+      const usedFoundIds = new Set();
+
+      lostItems.forEach(lost => {
+        const found = foundItems.find(foundItem =>
+          !usedFoundIds.has(foundItem._id) && sameCategoryLocation(lost, foundItem)
+        );
+
+        if (found) {
+          usedFoundIds.add(found._id);
+          matched.push({ lost, found });
+        } else {
+          unmatched.push(lost);
+        }
+      });
+
+      foundItems.forEach(found => {
+        if (!usedFoundIds.has(found._id)) {
+          unmatched.push(found);
+        }
+      });
+
+      renderMatched(matched);
+      renderUnmatched(unmatched);
+    })
+    .catch(err => {
+      const matchBody = document.getElementById("matchBody");
+      const unmatchedBody = document.getElementById("unmatchedBody");
+      matchBody.innerHTML = `<tr><td colspan="9">Unable to load data</td></tr>`;
+      unmatchedBody.innerHTML = `<tr><td colspan="6">Unable to load data</td></tr>`;
+      console.error("Admin load error:", err);
+    });
+}
+
+function renderMatched(pairs) {
+  const matchBody = document.getElementById("matchBody");
+  if (pairs.length === 0) {
+    matchBody.innerHTML = `<tr><td colspan="9">No matched items found</td></tr>`;
+    return;
+  }
+
+  matchBody.innerHTML = pairs.map(pair => {
+    return `
+      <tr>
+        <td>${buildImageCell(pair.lost)}</td>
+        <td>${buildImageCell(pair.found)}</td>
+        <td>${formatValue(pair.lost.category)}</td>
+        <td>${formatValue(pair.lost.location)}</td>
+        <td>${statusChip(pair.lost)} ${statusChip(pair.found)}</td>
+        <td>${getReportName(pair.lost)}</td>
+        <td>${formatValue(pair.lost.email)}</td>
+        <td>${formatValue(pair.found.date)}</td>
+        <td>
+          <button type="button" class="action-btn action-approve" onclick="approvePair('${pair.lost._id}', '${pair.found._id}')">Approve</button>
+          <button type="button" class="action-btn action-reject" onclick="rejectPair('${pair.lost._id}', '${pair.found._id}')">Reject</button>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function renderUnmatched(items) {
+  const unmatchedBody = document.getElementById("unmatchedBody");
+  if (items.length === 0) {
+    unmatchedBody.innerHTML = `<tr><td colspan="6">No unmatched items</td></tr>`;
+    return;
+  }
+
+  unmatchedBody.innerHTML = items.map(item => {
+    return `
+      <tr>
+        <td>${item.type.toUpperCase()}</td>
+        <td>${buildImageCell(item)}</td>
+        <td>${formatValue(item.category)}</td>
+        <td>${formatValue(item.location)}</td>
+        <td>${formatValue(item.date)}</td>
+        <td>${getReportName(item)}</td>
+        <td>${statusChip(item)}</td>
+        <td>
+          ${item.status === 'pending' ? `<button type="button" class="action-btn action-approve" onclick="updateSingleStatus('${item._id}','approved')">Approve</button> <button type="button" class="action-btn action-reject" onclick="updateSingleStatus('${item._id}','rejected')">Reject</button>` : ''}
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function viewPairDetails(lostId, foundId) {
+  fetch("http://localhost:5000/items")
+    .then(res => res.json())
+    .then(data => {
+      const lost = data.find(item => item._id === lostId);
+      const found = data.find(item => item._id === foundId);
+      if (!lost || !found) return alert("Details not found.");
+      alert(`Matched pair:\n\nLost: ${lost.item} (${lost.category}) by ${getReportName(lost)}\nFound: ${found.item} (${found.category}) by ${getReportName(found)}`);
+    })
+    .catch(err => console.error(err));
+}
+
+function postStatus(ids, status) {
+  fetch("http://localhost:5000/item-status", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ids, status })
+  })
+  .then(res => {
+    if (!res.ok) {
+      return res.text().then(text => { throw new Error(text || "Status update failed"); });
+    }
+    return res.text();
+  })
+  .then(() => {
+    loadAdminData();
+  })
+  .catch(err => {
+    console.error("Status update error:", err);
+    alert("Could not update status: " + err.message);
+  });
+}
+
+function approvePair(lostId, foundId) {
+  postStatus([lostId, foundId], "approved");
+}
+
+function rejectPair(lostId, foundId) {
+  postStatus([lostId, foundId], "rejected");
+}
+
+function updateSingleStatus(itemId, status) {
+  postStatus([itemId], status);
+}
+
+loadAdminData();
+</script>
+
+</body>
+</html>
