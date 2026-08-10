@@ -1,0 +1,86 @@
+# 🔎 Lost and Found Portal
+
+## 1. Introduction
+
+The Lost and Found Portal is a web-based application designed to help users report and find lost belongings in an organized and efficient way. Users can post details about items they have lost or found, search for relevant items, and connect with the respective owner or finder. The system provides a centralized platform that makes the process of recovering lost items easier and more convenient.
+
+## 2. Problem Statement
+
+People often lose their belongings in places such as colleges, offices, and public areas. Finding these items can be difficult because there is no centralized system to report and search for them. This project aims to solve this problem by providing a single platform for managing lost and found items.
+
+## 3. Objectives
+
+- To provide a platform for reporting lost items.
+- To allow users to report found items.
+- To make searching for lost and found items easier.
+- To help owners reconnect with their belongings.
+- To provide a simple and user-friendly system.
+
+## 4. Key Features
+
+- User registration and login
+- Report a lost item
+- Report a found item
+- Search and filter items
+- View item details
+- Manage reported items
+- Contact the owner or finder
+- User-friendly interface
+
+## 5. Technologies Used
+
+- React JS
+- Vanilla CSS
+- Node.js
+- Express.js
+- MongoDB
+
+## 6. System Workflow
+
+1. User opens the Lost and Found Portal.
+2. User logs in or registers.
+3. User can report a lost or found item.
+4. Item details are stored in the database.
+5. Users can search and filter available items.
+6. A matching item can be viewed.
+7. The owner and finder can connect to recover the item.
+
+## 7. Advantages
+
+- Easy to use
+- Saves time
+- Centralized item management
+- Makes searching easier
+- Helps recover lost belongings
+- Useful for colleges, offices, and organizations
+
+## 8. Future Enhancements
+
+- Image-based item matching
+- Email notifications
+- AI-based matching of lost and found items
+- Location-based searching
+- Mobile application
+- Admin dashboard
+- Real-time notifications
+
+## 9. Learning Outcomes
+
+Through this project, I learned how to:
+
+- Build a web application using React.
+- Develop APIs using Node.js and Express.
+- Work with MongoDB.
+- Connect frontend and backend.
+- Design a user-friendly interface.
+- Manage and store user and item information.
+
+## 10. Conclusion
+
+The Lost and Found Portal provides a simple and effective solution for managing lost and found belongings. It brings users together on a single platform, making it easier to report items, search for matches, and recover lost possessions. The project also demonstrates the practical application of modern web development technologies to solve a real-world problem.
+
+## 👩‍💻 Developer
+
+**Kavi Varshini**
+
+BCA – Artificial Intelligence & Machine Learning
